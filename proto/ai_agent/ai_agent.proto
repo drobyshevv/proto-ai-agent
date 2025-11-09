@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+package ai_agent;
+option go_package = "github.com/drobyshevv/proto-ai-agent/gen/go/ai_agent";
+
+service AIAnalysisService {
+  // ==================== АНАЛИЗ СТАТЕЙ ПРИ ЗАПУСКЕ ====================
+  rpc AnalyzeArticleTopics(ArticleAnalysisRequest) returns (ArticleAnalysisResponse);
+  
+  // ==================== АНАЛИЗ ЗАПРОСА ПОЛЬЗОВАТЕЛЯ ====================
+  rpc AnalyzeUserQuery(QueryAnalysisRequest) returns (QueryAnalysisResponse);
+  
+  // ==================== СЕМАНТИЧЕСКИЙ ПОИСК СТАТЕЙ ====================
+  rpc SemanticArticleSearch(SemanticSearchRequest) returns (SemanticSearchResponse);
+  
+  // ==================== НОВОЕ: АНАЛИЗ ЭКСПЕРТОВ И КАФЕДР ====================
+  rpc AnalyzeExpertsByTopic(ExpertAnalysisRequest) returns (ExpertAnalysisResponse);
+  rpc AnalyzeDepartmentsByTopic(DepartmentAnalysisRequest) returns (DepartmentAnalysisResponse);
+}
+
+// ==================== АНАЛИЗ СТАТЕЙ ПРИ ЗАПУСКЕ ====================
+message ArticleAnalysisRequest {
+  string document_id = 1;
+  string title_ru = 2;
+  string abstract_ru = 3;
+}
+
+message ArticleAnalysisResponse {
+  repeated ArticleTopic topics = 1;
+  bytes title_embedding = 2;
+  bytes abstract_embedding = 3;
+}
+
+message ArticleTopic {
+  string topic_name = 1;
+  float confidence = 2;
+  string topic_type = 3;  // "main", "secondary"
+}
+
+// ==================== АНАЛИЗ ЗАПРОСА ПОЛЬЗОВАТЕЛЯ ====================
+message QueryAnalysisRequest {
+  string user_query = 1;
+  string context = 2;  // "expert_search", "department_search", "article_search"
+}
+
+message QueryAnalysisResponse {
+  string interpreted_query = 1;
+  repeated string key_concepts = 2;
+  bytes query_vector = 3;
+  string query_type = 4;  // Тип запроса для роутинга
+}
+
+// ==================== СЕМАНТИЧЕСКИЙ ПОИСК СТАТЕЙ ====================
+message SemanticSearchRequest {
+  bytes query_vector = 1;
+  repeated ArticleForSearch articles = 2;
+  int32 max_results = 3;
+}
+
+message ArticleForSearch {
+  string document_id = 1;
+  string title_ru = 2;
+  string abstract_ru = 3;
+  bytes title_embedding = 4;
+  bytes abstract_embedding = 5;
+}
+
+message SemanticSearchResponse {
+  repeated SearchResult results = 1;
+  int32 total_found = 2;
+}
+
+message SearchResult {
+  string document_id = 1;
+  float relevance_score = 2;
+  repeated string matched_concepts = 3;
+}
+
+// ==================== НОВОЕ: АНАЛИЗ ЭКСПЕРТОВ ====================
+message ExpertAnalysisRequest {
+  string topic = 1;
+  repeated AuthorArticles authors = 2;  // Авторы и их статьи
+}
+
+message ExpertAnalysisResponse {
+  repeated ExpertAnalysis experts = 1;
+}
+
+message AuthorArticles {
+  string author_id = 1;
+  repeated string article_ids = 2;      // ID статей автора
+  repeated string article_topics = 3;   // Темы статей автора
+}
+
+message ExpertAnalysis {
+  string author_id = 1;
+  float expertise_score = 2;           // Оценка экспертизы (0.0-1.0)
+  int32 topic_article_count = 3;       // Статей по данной теме
+  int32 total_citations = 4;           // Цитирований по теме
+  int32 last_activity_year = 5;        // Активность
+  repeated string related_topics = 6;  // Смежные темы
+}
+
+// ==================== НОВОЕ: АНАЛИЗ КАФЕДР ====================
+message DepartmentAnalysisRequest {
+  string topic = 1;
+  repeated DepartmentData departments = 2;  // Данные по кафедрам
+}
+
+message DepartmentAnalysisResponse {
+  repeated DepartmentAnalysis departments = 1;
+}
+
+message DepartmentData {
+  string organization_id = 1;
+  repeated string author_ids = 2;       // Авторы кафедры
+  repeated string article_topics = 3;   // Все темы статей кафедры
+}
+
+message DepartmentAnalysis {
+  string organization_id = 1;
+  float strength_score = 2;            // Сила в теме (0.0-1.0)
+  int32 expert_count = 3;              // Экспертов по теме
+  int32 total_articles = 4;            // Статей по теме
+  repeated string key_author_ids = 5;  // Ключевые авторы
+}
