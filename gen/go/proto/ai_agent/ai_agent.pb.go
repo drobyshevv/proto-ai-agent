@@ -4,7 +4,7 @@
 // 	protoc        v6.33.0
 // source: proto/ai_agent/ai_agent.proto
 
-package ai_agent
+package agentv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -1139,7 +1139,7 @@ const file_proto_ai_agent_ai_agent_proto_rawDesc = "" +
 	"\x10AnalyzeUserQuery\x12\x1e.ai_agent.QueryAnalysisRequest\x1a\x1f.ai_agent.QueryAnalysisResponse\x12Z\n" +
 	"\x15SemanticArticleSearch\x12\x1f.ai_agent.SemanticSearchRequest\x1a .ai_agent.SemanticSearchResponse\x12Z\n" +
 	"\x15AnalyzeExpertsByTopic\x12\x1f.ai_agent.ExpertAnalysisRequest\x1a .ai_agent.ExpertAnalysisResponse\x12f\n" +
-	"\x19AnalyzeDepartmentsByTopic\x12#.ai_agent.DepartmentAnalysisRequest\x1a$.ai_agent.DepartmentAnalysisResponseB6Z4github.com/drobyshevv/proto-ai-agent/gen/go/ai_agentb\x06proto3"
+	"\x19AnalyzeDepartmentsByTopic\x12#.ai_agent.DepartmentAnalysisRequest\x1a$.ai_agent.DepartmentAnalysisResponseB\x1cZ\x1adrobyshev.agent.v1;agentv1b\x06proto3"
 
 var (
 	file_proto_ai_agent_ai_agent_proto_rawDescOnce sync.Once

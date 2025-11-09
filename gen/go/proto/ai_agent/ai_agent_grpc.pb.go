@@ -4,7 +4,7 @@
 // - protoc             v6.33.0
 // source: proto/ai_agent/ai_agent.proto
 
-package ai_agent
+package agentv1
 
 import (
 	context "context"
